@@ -1,0 +1,10 @@
+services:
+  car-api:
+    devices:
+    
+    volumes:
+
+    enviroment:
+
+    privileged: true
+    

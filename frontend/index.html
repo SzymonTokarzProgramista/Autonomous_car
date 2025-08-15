@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Autonomiczne autko — panel (szkielet)</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Autonomiczne autko — panel</h1>
+      <nav>
+        <a href="http://localhost:5000/docs" target="_blank">OpenAPI UI</a>
+        <a href="http://localhost:5000/openapi.json" target="_blank">openapi.json</a>
+      </nav>
+    </header>
+
+    <main>
+      <section>
+        <h2>Sterowanie jazdą</h2>
+        <div class="grid">
+          <button id="start-manual">Start (manual)</button>
+          <button id="start-auto">Start (auto)</button>
+          <button id="stop">Stop</button>
+          <button id="start-route">Start trasy</button>
+        </div>
+        <div class="row">
+          <label>Prędkość:</label>
+          <input id="speed" type="range" min="0" max="1" step="0.01" />
+          <span id="speed-val">0%</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Status</h2>
+        <pre id="status"></pre>
+      </section>
+
+      <section>
+        <h2>Waypointy</h2>
+        <div class="row">
+          <input id="wp-name" placeholder="nazwa" />
+          <input id="wp-x" type="number" step="0.1" placeholder="x" />
+          <input id="wp-y" type="number" step="0.1" placeholder="y" />
+          <button id="wp-add">Dodaj</button>
+        </div>
+        <ul id="wp-list"></ul>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
