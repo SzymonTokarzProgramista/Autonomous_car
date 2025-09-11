@@ -10,4 +10,4 @@ RUN pip install --upgrade pip && \
     pip install -r requirements.txt
 
 COPY /api /api
-CMD["python", "app.py"]
+CMD ["python", "app.py"]
