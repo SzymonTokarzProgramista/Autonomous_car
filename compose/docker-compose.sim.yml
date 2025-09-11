@@ -1,0 +1,50 @@
+version: "3.9"
+
+x-ros-env: &ros-env
+  ROS_DISTRO: humble
+  ROS_DOMAIN_ID: 42
+  RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+
+x-common: &common
+  environment:
+    <<: *ros-env
+  networks: [rlnet]
+  restart: unless-stopped
+
+services:
+  gz:
+    build:
+      context: ..
+      dockerfile: docker/sim/Dockerfile.sim_gz
+    <<: *common
+    container_name: rl_gazebo
+    command: bash -lc "source /opt/ros/$ROS_DISTRO/setup.bash && ros2 launch auto_rl_gz sim.launch.py"
+    volumes:
+      - ../models_worlds:/ws/src/models_worlds:ro
+    ports:
+      - "11345:11345"   # Gazebo transport (opcjonalnie GUI zdalnie)
+    shm_size: "1g"
+
+  perception:
+    build:
+      context: ..
+      dockerfile: docker/sim/Dockerfile.perception
+    <<: *common
+    container_name: rl_perception
+    depends_on: [gz]
+    command: bash -lc "source /opt/ros/$ROS_DISTRO/setup.bash && ros2 run auto_perception depth_to_scan_node"
+    volumes:
+      - ../src/auto_perception:/ws/src/auto_perception:ro
+
+  rl_train:
+    build:
+      context: ..
+      dockerfile: docker/sim/Dockerfile.rl_train
+    <<: *common
+    container_name: rl_train
+    depends_on: [gz, perception]
+    command: bash -lc "source /opt/ros/$ROS_DISTRO/setup.bash && python3 -u /ws/src/auto_rl_agent/train_sac.py"
+    volumes:
+      - ../src/auto_rl_agent:/ws/src/auto_rl_agent
+      - ../artifacts:/artifacts   # tu zapisze się policy.onnx
+networks: { rlnet: {} }

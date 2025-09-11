@@ -1,0 +1,7 @@
+FROM ros:humble-ros-base
+RUN apt-get update && apt-get install -y \
+    ros-humble-cv-bridge ros-humble-image-transport \
+    python3-opencv python3-pip v4l-utils && rm -rf /var/lib/apt/lists/*
+WORKDIR /ws
+COPY src/auto_perception /ws/src/auto_perception
+RUN . /opt/ros/$ROS_DISTRO/setup.sh && colcon build --symlink-install || true

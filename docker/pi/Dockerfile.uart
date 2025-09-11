@@ -1,0 +1,6 @@
+FROM ros:humble-ros-base
+RUN apt-get update && apt-get install -y python3-pip && rm -rf /var/lib/apt/lists/*
+RUN pip3 install --no-cache-dir pyserial
+WORKDIR /ws
+COPY src/auto_runtime /ws/src/auto_runtime
+RUN . /opt/ros/$ROS_DISTRO/setup.sh && colcon build --symlink-install || true

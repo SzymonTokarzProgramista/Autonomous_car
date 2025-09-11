@@ -1,0 +1,7 @@
+FROM ros:humble-ros-base
+RUN apt-get update && apt-get install -y python3-pip && rm -rf /var/lib/apt/lists/*
+# ONNX Runtime ARM64 CPU
+RUN pip3 install --no-cache-dir onnxruntime==1.18.0 numpy==1.26.4
+WORKDIR /ws
+COPY src/auto_runtime /ws/src/auto_runtime
+RUN . /opt/ros/$ROS_DISTRO/setup.sh && colcon build --symlink-install || true

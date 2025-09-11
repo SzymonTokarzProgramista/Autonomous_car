@@ -1,0 +1,8 @@
+FROM ros:humble-desktop
+RUN apt-get update && apt-get install -y \
+    ros-humble-gazebo-ros-pkgs ros-humble-cv-bridge \
+    ros-humble-image-transport ros-humble-image-common \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /ws
+COPY models_worlds /ws/src/models_worlds
+RUN . /opt/ros/$ROS_DISTRO/setup.sh && colcon build --symlink-install || true

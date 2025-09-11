@@ -1,0 +1,4 @@
+FROM ros:humble-ros-base
+WORKDIR /ws
+COPY src/auto_runtime /ws/src/auto_runtime
+RUN . /opt/ros/$ROS_DISTRO/setup.sh && colcon build --symlink-install || true

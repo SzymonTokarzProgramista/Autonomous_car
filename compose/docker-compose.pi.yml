@@ -1,0 +1,60 @@
+version: "3.9"
+
+x-ros-env: &ros-env
+  ROS_DISTRO: humble
+  ROS_DOMAIN_ID: 42
+  RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+
+x-common: &common
+  environment: *ros-env
+  networks: [rlnet]
+  restart: unless-stopped
+
+services:
+  perception:
+    build:
+      context: ..
+      dockerfile: docker/pi/Dockerfile.perception
+    <<: *common
+    container_name: pi_perception
+    devices:
+      - "/dev/video0:/dev/video0"    # kamera V4L2
+    group_add:
+      - "44"     # video (opcjonalnie)
+    command: bash -lc "source /opt/ros/$ROS_DISTRO/setup.bash && ros2 run auto_perception depth_to_scan_node --ros-args -p num_beams:=32 -p d_max:=3.5"
+    volumes:
+      - ../src/auto_perception:/ws/src/auto_perception:ro
+
+  policy:
+    build:
+      context: ..
+      dockerfile: docker/pi/Dockerfile.policy
+    <<: *common
+    container_name: pi_policy
+    depends_on: [perception]
+    command: bash -lc "source /opt/ros/$ROS_DISTRO/setup.bash && ros2 run auto_runtime policy_node --ros-args -p model_path:=/artifacts/policy.onnx"
+    volumes:
+      - ../src/auto_runtime:/ws/src/auto_runtime:ro
+      - ../artifacts:/artifacts:ro
+
+  shield:
+    build:
+      context: ..
+      dockerfile: docker/pi/Dockerfile.shield
+    <<: *common
+    container_name: pi_shield
+    depends_on: [policy]
+    command: bash -lc "source /opt/ros/$ROS_DISTRO/setup.bash && ros2 run auto_runtime safety_shield"
+
+  uart:
+    build:
+      context: ..
+      dockerfile: docker/pi/Dockerfile.uart
+    <<: *common
+    container_name: pi_uart
+    depends_on: [shield]
+    devices:
+      - "/dev/ttyUSB0:/dev/ttyUSB0"  # albo /dev/ttyAMA0, w zależności od adaptera
+    command: bash -lc "source /opt/ros/$ROS_DISTRO/setup.bash && ros2 run auto_runtime uart_bridge --ros-args -p port:=/dev/ttyUSB0 -p baud:=115200"
+
+networks: { rlnet: {} }
